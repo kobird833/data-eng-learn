@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Data Academy{% endblock %}
+
+{% macro module_card(module, type_label) %}
+<a href="/module/{{ module.module_type }}/{{ module.number }}" class="block bg-surface-raised rounded-lg p-5 border border-white/5 hover:border-primary/30 transition-colors card-hover card-glass glow-border stagger-fade">
+    <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start gap-4 min-w-0">
+            <span class="text-3xl flex-shrink-0 mt-0.5">{{ module.icon }}</span>
+            <div class="min-w-0">
+                <div class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{{ type_label }} {{ module.number }}</div>
+                <h3 class="text-base font-semibold text-gray-100">{{ module.title }}</h3>
+                <p class="text-sm text-gray-400 mt-1">{{ module.description }}</p>
+            </div>
+        </div>
+        <div class="text-right flex-shrink-0">
+            <div class="text-sm text-gray-500">
+                {{ module.lessons|length }} lessons &middot;
+                {{ module.projects|length }} projects &middot;
+                {{ module.quizzes|length }} quizzes
+            </div>
+            {% set pct = module_progress.get(module.id, 0) %}
+            <!-- SVG progress ring (visible in playful theme) -->
+            <div class="progress-ring mt-2 ml-auto" style="width:40px;height:40px;">
+                <svg width="40" height="40" viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="3"/>
+                    <circle class="progress-ring-circle" cx="20" cy="20" r="16" fill="none" stroke="rgb(var(--color-primary))" stroke-width="3" stroke-linecap="round"
+                            stroke-dasharray="{{ 2 * 3.14159 * 16 }}" stroke-dashoffset="{{ 2 * 3.14159 * 16 * (1 - pct / 100) }}"/>
+                    <text x="20" y="20" text-anchor="middle" dominant-baseline="central" fill="rgb(var(--color-text-secondary))" font-size="10" font-weight="600">{{ pct }}%</text>
+                </svg>
+            </div>
+            <!-- Linear progress bar (hidden in playful) -->
+            <div class="w-36 bg-white/5 rounded-full h-1.5 mt-2 ml-auto progress-bar">
+                <div class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width: {{ pct }}%"></div>
+            </div>
+            <div class="text-xs text-gray-500 mt-1">
+                {% if module_completed.get(module.id) %}
+                <span class="text-success font-medium">&#10004; <span class="default-copy">Complete</span><span class="warm-copy">Well done!</span></span>
+                {% else %}
+                {{ pct }}%
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% if module_completed.get(module.id) and module_skills.get(module.id) %}
+    <div class="mt-4 pt-4 border-t border-white/5">
+        <div class="text-xs font-medium text-success uppercase tracking-wider mb-2">Skills Learned</div>
+        {% for project_info in module_skills[module.id] %}
+        <div class="mb-2">
+            <div class="text-xs text-gray-400 font-medium">{{ project_info.project }}</div>
+            <ul class="ml-4 mt-1">
+                {% for skill in project_info.skills %}
+                <li class="text-xs text-gray-500 leading-relaxed">&bull; {{ skill }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</a>
+{% endmacro %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-8 py-10">
+    <!-- Header -->
+    <div class="mb-10">
+        <h1 class="text-2xl font-bold text-gray-100 mb-1 page-title">Data Academy</h1>
+        <p class="text-base text-gray-400">Learn by building real data engineering and data science projects.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-3 gap-4 mb-10">
+        <div class="bg-surface-raised rounded-lg p-4 border border-white/5 card-hover card-glass fade-in">
+            <div class="text-sm text-gray-500 mb-1">Total XP</div>
+            <div class="text-2xl font-bold text-accent"><span class="xp-counter">{{ stats.total_xp or 0 }}</span></div>
+        </div>
+        <div class="bg-surface-raised rounded-lg p-4 border border-white/5 card-hover card-glass fade-in">
+            <div class="text-sm text-gray-500 mb-1">Current Streak</div>
+            <div class="text-2xl font-bold text-warning">{{ stats.current_streak or 0 }} <span class="text-base font-normal text-gray-500">days</span></div>
+        </div>
+        <div class="bg-surface-raised rounded-lg p-4 border border-white/5 card-hover card-glass fade-in">
+            <div class="text-sm text-gray-500 mb-1">Longest Streak</div>
+            <div class="text-2xl font-bold text-primary-light">{{ stats.longest_streak or 0 }} <span class="text-base font-normal text-gray-500">days</span></div>
+        </div>
+    </div>
+
+    <!-- DE Modules -->
+    <section class="mb-10" aria-label="Data Engineering modules">
+        <div class="flex items-center gap-3 mb-4">
+            <h2 class="text-lg font-semibold text-gray-100">DE Modules</h2>
+            <span class="text-xs font-medium text-primary-light bg-primary/10 px-2 py-0.5 rounded section-badge">Data Engineering</span>
+        </div>
+        <div class="space-y-3">
+            {% for module in de_modules %}
+            {{ module_card(module, "Module") }}
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- DS Modules -->
+    <section aria-label="Data Science modules">
+        <div class="flex items-center gap-3 mb-4">
+            <h2 class="text-lg font-semibold text-gray-100">DS Modules</h2>
+            <span class="text-xs font-medium text-primary-light bg-primary/10 px-2 py-0.5 rounded section-badge">Data Science</span>
+        </div>
+        <div class="space-y-3">
+            {% for module in ds_modules %}
+            {{ module_card(module, "Module") }}
+            {% endfor %}
+            {% if not ds_modules %}
+            <div class="text-gray-500 text-center py-8 bg-surface-raised rounded-lg border border-white/5">No DS modules yet.</div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+__pycache__/
+instance/
+*.pyc
+*.pyo
+.env
+*.db
+*.duckdb
+*.log

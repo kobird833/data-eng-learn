@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full" data-theme="professional">
+<head>
+    <!-- Flash prevention: apply saved theme before any rendering -->
+    <script>
+        (function() {
+            var t = localStorage.getItem('data-academy-theme') || 'professional';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Data Academy{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/themes.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        surface: {
+                            DEFAULT: 'rgb(var(--color-surface) / <alpha-value>)',
+                            raised: 'rgb(var(--color-surface-raised) / <alpha-value>)',
+                            overlay: 'rgb(var(--color-surface-overlay) / <alpha-value>)',
+                        },
+                        primary: {
+                            DEFAULT: 'rgb(var(--color-primary) / <alpha-value>)',
+                            light: 'rgb(var(--color-primary-light) / <alpha-value>)',
+                            dim: 'rgb(var(--color-primary-dim) / <alpha-value>)',
+                        },
+                        accent: {
+                            DEFAULT: 'rgb(var(--color-accent) / <alpha-value>)',
+                            light: 'rgb(var(--color-accent-light) / <alpha-value>)',
+                        },
+                        success: {
+                            DEFAULT: 'rgb(var(--color-success) / <alpha-value>)',
+                            dim: 'rgb(var(--color-success-dim) / <alpha-value>)',
+                        },
+                        warning: {
+                            DEFAULT: 'rgb(var(--color-warning) / <alpha-value>)',
+                            dim: 'rgb(var(--color-warning-dim) / <alpha-value>)',
+                        },
+                        danger: {
+                            DEFAULT: 'rgb(var(--color-danger) / <alpha-value>)',
+                            dim: 'rgb(var(--color-danger-dim) / <alpha-value>)',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        themed: 'var(--card-radius)',
+                    },
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% block head %}{% endblock %}
+    <style>
+        /* Code syntax highlighting */
+        .highlight pre { background: rgb(var(--color-surface-raised)); padding: 1rem; border-radius: 0.5rem; overflow-x: auto; }
+        .highlight .k, .highlight .kn, .highlight .kd { color: rgb(var(--color-primary-light)); }
+        .highlight .s, .highlight .s2, .highlight .s1 { color: rgb(var(--color-accent-light)); }
+        .highlight .n { color: #e2e8f0; }
+        .highlight .o { color: #f472b6; }
+        .highlight .mi, .highlight .mf { color: #7dd3fc; }
+        .highlight .c, .highlight .c1, .highlight .cm { color: #64748b; }
+        .highlight .nb { color: #fbbf24; }
+
+        /* Scrollbar — base (overridden per-theme in themes.css) */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3a3d4a; }
+
+        /* Focus ring for keyboard nav */
+        *:focus-visible { outline: 2px solid rgb(var(--color-primary)); outline-offset: 2px; border-radius: 4px; }
+    </style>
+</head>
+<body class="h-full bg-surface text-gray-300 font-sans">
+    <!-- Background effects per theme -->
+    <canvas id="matrix-canvas"></canvas>
+    <canvas id="fire-canvas"></canvas>
+    <div class="futuristic-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="flex h-full relative z-10">
+        <!-- Sidebar -->
+        <aside class="w-60 bg-surface-raised border-r border-white/5 flex flex-col flex-shrink-0" role="navigation" aria-label="Main navigation">
+            <!-- Logo -->
+            <div class="px-5 py-4 border-b border-white/5">
+                <a href="/" class="flex items-center gap-3" aria-label="Go to dashboard">
+                    <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white text-xs font-bold logo-badge">DA</div>
+                    <span class="text-base font-semibold text-gray-100">Data Academy</span>
+                </a>
+            </div>
+
+            <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-6">
+                <!-- DE Modules -->
+                <div>
+                    <div class="text-xs font-medium text-gray-500 uppercase tracking-wider px-3 mb-2">DE Modules</div>
+                    {% for mod in sidebar_de_modules %}
+                    <a href="/module/de/{{ mod.number }}"
+                       class="flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors
+                              {% if active_module_type == 'de' and active_module == mod.number %}bg-primary/10 text-primary-light font-medium{% else %}text-gray-400 hover:bg-white/5 hover:text-gray-200{% endif %}">
+                        <span class="text-sm">{{ mod.icon }}</span>
+                        <span class="truncate">{{ mod.number }}. {{ mod.title }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <!-- DS Modules -->
+                <div>
+                    <div class="text-xs font-medium text-gray-500 uppercase tracking-wider px-3 mb-2">DS Modules</div>
+                    {% for mod in sidebar_ds_modules %}
+                    <a href="/module/ds/{{ mod.number }}"
+                       class="flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors
+                              {% if active_module_type == 'ds' and active_module == mod.number %}bg-primary/10 text-primary-light font-medium{% else %}text-gray-400 hover:bg-white/5 hover:text-gray-200{% endif %}">
+                        <span class="text-sm">{{ mod.icon }}</span>
+                        <span class="truncate">{{ mod.number }}. {{ mod.title }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </nav>
+
+            <!-- Theme switcher + Footer stats -->
+            <div class="px-5 py-3 border-t border-white/5 space-y-3">
+                <!-- Theme switcher -->
+                <div class="theme-switcher" role="radiogroup" aria-label="Theme selector">
+                    <button class="theme-btn theme-btn-professional" data-theme="professional" title="Professional" aria-label="Professional theme"></button>
+                    <button class="theme-btn theme-btn-playful" data-theme="playful" title="Playful" aria-label="Playful theme"></button>
+                    <button class="theme-btn theme-btn-futuristic" data-theme="futuristic" title="Futuristic" aria-label="Futuristic theme"></button>
+                    <button class="theme-btn theme-btn-warm" data-theme="warm" title="Warm" aria-label="Warm theme"></button>
+                </div>
+                <!-- Stats -->
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-accent font-medium" title="Total XP earned">&#9733; {{ sidebar_stats.total_xp or 0 }} XP</span>
+                    <span class="text-warning font-medium" title="Current daily streak">&#128293; {{ sidebar_stats.current_streak or 0 }}d</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="flex-1 overflow-y-auto" role="main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="/static/js/themes.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+order_id,customer_id,product,category,amount,quantity,order_date,region
+1001,C001,Laptop,Electronics,1200.00,1,2024-01-05,North
+1002,C002,Headphones,Electronics,85.00,2,2024-01-06,South
+1003,C003,Desk Chair,Furniture,450.00,1,2024-01-07,East
+1004,C001,Mouse,Electronics,25.00,3,2024-01-08,North
+1005,C004,Monitor,Electronics,350.00,2,2024-01-10,West
+1006,C002,Keyboard,Electronics,75.00,1,2024-01-12,South
+1007,C005,Bookshelf,Furniture,200.00,1,2024-01-15,East
+1008,C003,Laptop,Electronics,1200.00,1,2024-01-15,East
+1009,C006,Webcam,Electronics,60.00,1,2024-01-18,North
+1010,C004,Desk,Furniture,600.00,1,2024-01-20,West
+1011,C001,Tablet,Electronics,500.00,1,2024-01-22,North
+1012,C007,Headphones,Electronics,85.00,1,2024-01-25,South
+1013,C005,Printer,Electronics,300.00,1,2024-01-28,East
+1014,C008,Desk Chair,Furniture,450.00,2,2024-01-30,West
+1015,C002,Laptop,Electronics,1200.00,1,2024-02-01,South
+1016,C006,Monitor,Electronics,350.00,1,2024-02-03,North
+1017,C009,Lamp,Furniture,80.00,3,2024-02-05,East
+1018,C003,Keyboard,Electronics,75.00,2,2024-02-08,East
+1019,C010,Laptop,Electronics,1200.00,1,2024-02-10,West
+1020,C007,Desk,Furniture,600.00,1,2024-02-12,South
+1021,C001,Monitor,Electronics,350.00,1,2024-02-15,North
+1022,C004,Headphones,Electronics,85.00,3,2024-02-18,West
+1023,C008,Printer,Electronics,300.00,1,2024-02-20,West
+1024,C005,Tablet,Electronics,500.00,2,2024-02-22,East
+1025,C009,Desk Chair,Furniture,450.00,1,2024-02-25,East

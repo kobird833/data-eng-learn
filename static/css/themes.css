@@ -1,0 +1,956 @@
+/* ========================================
+   Data Academy — 4-Theme System
+   DRAMATICALLY different looks per theme
+   ======================================== */
+
+/* ----------------------------------------
+   Professional — "Terminal" Data Matrix
+   Black-green, monospace feel, data streams
+   ---------------------------------------- */
+:root,
+[data-theme="professional"] {
+    --color-surface: 12 22 14;
+    --color-surface-raised: 18 35 22;
+    --color-surface-overlay: 26 48 30;
+    --color-primary: 34 197 94;
+    --color-primary-light: 74 222 128;
+    --color-primary-dim: 22 163 74;
+    --color-accent: 52 211 153;
+    --color-accent-light: 110 231 183;
+    --color-success: 74 222 128;
+    --color-success-dim: 34 197 94;
+    --color-warning: 250 204 21;
+    --color-warning-dim: 234 179 8;
+    --color-danger: 248 113 113;
+    --color-danger-dim: 239 68 68;
+    --color-text-primary: 209 250 229;
+    --color-text-secondary: 110 231 183;
+    --color-text-muted: 34 197 94;
+    --card-radius: 0.25rem;
+    --btn-radius: 0.25rem;
+    --sidebar-bg: 8 16 10;
+    --sidebar-border: rgba(34, 197, 94, 0.18);
+    --card-border: rgba(34, 197, 94, 0.15);
+    --card-bg: rgba(18, 35, 22, 1);
+}
+
+/* ----------------------------------------
+   Playful — Duolingo/Codecademy
+   Deep purple, vivid neons, big rounds, bouncy
+   ---------------------------------------- */
+[data-theme="playful"] {
+    --color-surface: 13 2 33;
+    --color-surface-raised: 30 10 65;
+    --color-surface-overlay: 45 18 90;
+    --color-primary: 168 85 247;
+    --color-primary-light: 192 132 252;
+    --color-primary-dim: 126 34 206;
+    --color-accent: 52 211 153;
+    --color-accent-light: 110 231 183;
+    --color-success: 74 222 128;
+    --color-success-dim: 34 197 94;
+    --color-warning: 251 191 36;
+    --color-warning-dim: 245 158 11;
+    --color-danger: 251 113 133;
+    --color-danger-dim: 244 63 94;
+    --color-text-primary: 250 245 255;
+    --color-text-secondary: 196 181 253;
+    --color-text-muted: 139 92 246;
+    --card-radius: 1.25rem;
+    --btn-radius: 9999px;
+    --sidebar-bg: 18 4 48;
+    --sidebar-border: rgba(168, 85, 247, 0.2);
+    --card-border: rgba(168, 85, 247, 0.25);
+    --card-bg: rgba(30, 10, 65, 1);
+}
+
+/* ----------------------------------------
+   Futuristic — Cyberpunk/Tron
+   Pitch black, electric cyan neon, visible glows
+   ---------------------------------------- */
+[data-theme="futuristic"] {
+    --color-surface: 2 6 23;
+    --color-surface-raised: 8 12 36;
+    --color-surface-overlay: 15 20 50;
+    --color-primary: 0 234 255;
+    --color-primary-light: 103 242 255;
+    --color-primary-dim: 0 180 216;
+    --color-accent: 189 103 255;
+    --color-accent-light: 216 160 255;
+    --color-success: 0 255 136;
+    --color-success-dim: 0 200 100;
+    --color-warning: 255 200 0;
+    --color-warning-dim: 230 170 0;
+    --color-danger: 255 50 80;
+    --color-danger-dim: 220 30 60;
+    --color-text-primary: 200 240 255;
+    --color-text-secondary: 100 180 220;
+    --color-text-muted: 50 120 160;
+    --card-radius: 0.25rem;
+    --btn-radius: 0.25rem;
+    --sidebar-bg: 2 6 23;
+    --sidebar-border: rgba(0, 234, 255, 0.2);
+    --card-border: rgba(0, 234, 255, 0.15);
+    --card-bg: rgba(8, 12, 36, 0.7);
+}
+
+/* ----------------------------------------
+   Warm — "Hearth" Light Cream + Fire
+   Light warm backgrounds, dark text, subtle fire canvas
+   ---------------------------------------- */
+[data-theme="warm"] {
+    --color-surface: 238 228 212;
+    --color-surface-raised: 247 238 224;
+    --color-surface-overlay: 232 220 200;
+    --color-primary: 191 87 55;
+    --color-primary-light: 218 119 86;
+    --color-primary-dim: 162 68 40;
+    --color-accent: 191 87 55;
+    --color-accent-light: 218 119 86;
+    --color-success: 22 163 74;
+    --color-success-dim: 21 128 61;
+    --color-warning: 180 120 50;
+    --color-warning-dim: 150 95 35;
+    --color-danger: 185 50 50;
+    --color-danger-dim: 155 35 35;
+    --color-text-primary: 28 25 23;
+    --color-text-secondary: 82 75 70;
+    --color-text-muted: 107 101 96;
+    --card-radius: 1rem;
+    --btn-radius: 0.75rem;
+    --sidebar-bg: 230 218 200;
+    --sidebar-border: rgba(180, 165, 145, 0.4);
+    --card-border: rgba(180, 165, 145, 0.3);
+    --card-bg: rgba(247, 238, 224, 1);
+}
+
+
+/* ========================================
+   DRAMATIC Per-Theme Visual Overrides
+   These go beyond color — they change the
+   entire look and feel of every surface
+   ======================================== */
+
+/* --- Body background texture --- */
+body {
+    background-color: rgb(var(--color-surface));
+    transition: background-color 0.3s ease;
+}
+
+/* Professional: vertical data-stream lines */
+[data-theme="professional"] body {
+    background-image:
+        repeating-linear-gradient(90deg, rgba(34, 197, 94, 0.04) 0px, rgba(34, 197, 94, 0.04) 1px, transparent 1px, transparent 40px),
+        linear-gradient(180deg, rgba(12, 22, 14, 1) 0%, rgba(15, 28, 17, 1) 50%, rgba(12, 22, 14, 1) 100%);
+}
+
+/* Playful: gradient wash */
+[data-theme="playful"] body {
+    background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(52, 211, 153, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(251, 113, 133, 0.06) 0%, transparent 50%);
+}
+
+/* Futuristic: grid lines */
+[data-theme="futuristic"] body {
+    background-image:
+        linear-gradient(rgba(0, 234, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 234, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+/* Warm: Claude Desktop — subtle warm sand radials */
+[data-theme="warm"] body {
+    background-image:
+        radial-gradient(ellipse at 50% 100%, rgba(191, 87, 55, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 90%, rgba(162, 68, 40, 0.03) 0%, transparent 40%);
+}
+
+
+/* ========================================
+   Sidebar — Per-Theme
+   ======================================== */
+[data-theme="professional"] aside {
+    background: rgb(6, 14, 8) !important;
+    border-color: rgba(34, 197, 94, 0.15) !important;
+    box-shadow: 1px 0 20px rgba(34, 197, 94, 0.04);
+}
+
+[data-theme="playful"] aside {
+    background: linear-gradient(180deg, rgba(30, 10, 65, 1), rgba(45, 18, 90, 1)) !important;
+    border-color: rgba(168, 85, 247, 0.2) !important;
+}
+
+[data-theme="futuristic"] aside {
+    background: rgba(2, 6, 23, 0.95) !important;
+    border-color: rgba(0, 234, 255, 0.15) !important;
+    box-shadow: 1px 0 20px rgba(0, 234, 255, 0.05);
+}
+
+[data-theme="warm"] aside {
+    background: rgb(230, 218, 200) !important;
+    border-color: rgba(180, 165, 145, 0.3) !important;
+    box-shadow: 1px 0 15px rgba(0, 0, 0, 0.04);
+}
+
+
+/* ========================================
+   Cards — Per-Theme (the biggest visual change)
+   ======================================== */
+
+/* --- Professional cards: terminal panel, green left accent, dark --- */
+[data-theme="professional"] .card-hover {
+    background: rgba(18, 35, 22, 0.9) !important;
+    border: 1px solid rgba(34, 197, 94, 0.12) !important;
+    border-left: 3px solid rgba(34, 197, 94, 0.45) !important;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="professional"] .card-hover:hover {
+    transform: translateY(-2px);
+    border-left-color: rgba(74, 222, 128, 0.8) !important;
+    box-shadow: 0 0 25px rgba(34, 197, 94, 0.12), 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* --- Playful cards: colored left border, gradient bg, bouncy --- */
+[data-theme="playful"] .card-hover {
+    background: linear-gradient(135deg, rgba(30, 10, 65, 0.9), rgba(45, 18, 90, 0.6)) !important;
+    border: none !important;
+    border-left: 4px solid rgb(var(--color-primary)) !important;
+    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.1);
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-theme="playful"] .card-hover:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 12px 30px rgba(168, 85, 247, 0.25);
+    border-left-color: rgb(var(--color-accent)) !important;
+}
+
+/* --- Futuristic cards: glow borders, translucent, scanline overlay --- */
+[data-theme="futuristic"] .card-hover {
+    background: rgba(8, 12, 36, 0.6) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 234, 255, 0.12) !important;
+    box-shadow: 0 0 15px rgba(0, 234, 255, 0.05), inset 0 1px 0 rgba(0, 234, 255, 0.08);
+    transition: all 0.3s ease;
+}
+
+[data-theme="futuristic"] .card-hover:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 234, 255, 0.35) !important;
+    box-shadow:
+        0 0 30px rgba(0, 234, 255, 0.15),
+        0 0 60px rgba(0, 234, 255, 0.05),
+        inset 0 1px 0 rgba(0, 234, 255, 0.15);
+}
+
+/* --- Warm cards: Claude Desktop sand, soft shadow, terracotta hover glow --- */
+[data-theme="warm"] .card-hover {
+    background: rgb(247, 238, 224) !important;
+    border: 1px solid rgba(180, 165, 145, 0.25) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: all 0.25s ease;
+}
+
+[data-theme="warm"] .card-hover:hover {
+    transform: translateY(-3px);
+    border-color: rgba(191, 87, 55, 0.5) !important;
+    box-shadow:
+        0 0 20px rgba(191, 87, 55, 0.15),
+        0 0 40px rgba(191, 87, 55, 0.06),
+        0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+
+/* ========================================
+   Stats cards — per-theme accent treatments
+   ======================================== */
+[data-theme="professional"] .card-glass {
+    background: rgba(18, 35, 22, 0.85) !important;
+    border: 1px solid rgba(34, 197, 94, 0.12) !important;
+    border-left: 3px solid rgba(34, 197, 94, 0.35) !important;
+}
+
+[data-theme="playful"] .card-glass {
+    border: none !important;
+    border-left: 4px solid rgb(var(--color-accent)) !important;
+    background: linear-gradient(135deg, rgba(30, 10, 65, 0.9), rgba(52, 211, 153, 0.05)) !important;
+}
+
+[data-theme="futuristic"] .card-glass {
+    background: rgba(8, 12, 36, 0.5) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 234, 255, 0.1) !important;
+}
+
+[data-theme="warm"] .card-glass {
+    background: rgb(247, 238, 224) !important;
+    border: 1px solid rgba(180, 165, 145, 0.2) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+
+/* ========================================
+   Logo badge — per-theme
+   ======================================== */
+[data-theme="professional"] .logo-badge {
+    background: transparent !important;
+    border: 1px solid rgba(34, 197, 94, 0.6) !important;
+    color: rgb(74, 222, 128) !important;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
+    font-family: 'Courier New', monospace !important;
+}
+
+[data-theme="playful"] .logo-badge {
+    background: linear-gradient(135deg, #a855f7, #34d399) !important;
+    color: white !important;
+}
+
+[data-theme="futuristic"] .logo-badge {
+    background: transparent !important;
+    border: 1px solid rgba(0, 234, 255, 0.5) !important;
+    color: rgb(0, 234, 255) !important;
+    box-shadow: 0 0 10px rgba(0, 234, 255, 0.2);
+}
+
+[data-theme="warm"] .logo-badge {
+    background: linear-gradient(135deg, #bf5737, #a24428) !important;
+    color: white !important;
+    box-shadow: 0 2px 8px rgba(191, 87, 55, 0.25);
+}
+
+
+/* ========================================
+   Active sidebar link — per-theme
+   ======================================== */
+[data-theme="professional"] nav a[class*="bg-primary"] {
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.1);
+    border-left: 2px solid rgba(34, 197, 94, 0.5);
+}
+
+[data-theme="playful"] nav a[class*="bg-primary"] {
+    border-radius: 12px;
+}
+
+[data-theme="futuristic"] nav a[class*="bg-primary"] {
+    box-shadow: 0 0 12px rgba(0, 234, 255, 0.1);
+}
+
+[data-theme="warm"] nav a[class*="bg-primary"] {
+    border-left: 2px solid rgba(191, 87, 55, 0.5);
+    border-radius: 8px;
+}
+
+
+/* ========================================
+   Glow border (futuristic) — ALWAYS visible, not just hover
+   ======================================== */
+.glow-border {
+    position: relative;
+}
+
+[data-theme="futuristic"] .glow-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--card-radius);
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(0, 234, 255, 0.2), rgba(189, 103, 255, 0.2), rgba(0, 234, 255, 0.1));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+}
+
+[data-theme="futuristic"] .glow-border:hover::before {
+    opacity: 1;
+    background: linear-gradient(135deg, rgba(0, 234, 255, 0.5), rgba(189, 103, 255, 0.5), rgba(0, 234, 255, 0.3));
+}
+
+
+/* ========================================
+   Section headers — per-theme badges
+   ======================================== */
+[data-theme="professional"] .section-badge {
+    border: 1px solid rgba(34, 197, 94, 0.3) !important;
+    background: rgba(34, 197, 94, 0.1) !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: 'Courier New', monospace;
+}
+
+[data-theme="warm"] .section-badge {
+    border: 1px solid rgba(191, 87, 55, 0.2) !important;
+    background: rgba(191, 87, 55, 0.08) !important;
+    border-radius: 0.75rem !important;
+    color: rgb(191, 87, 55) !important;
+}
+
+[data-theme="playful"] .section-badge {
+    border-radius: 9999px !important;
+    padding: 4px 14px !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="futuristic"] .section-badge {
+    border: 1px solid rgba(0, 234, 255, 0.3) !important;
+    background: rgba(0, 234, 255, 0.08) !important;
+    box-shadow: 0 0 8px rgba(0, 234, 255, 0.1);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+
+/* ========================================
+   Stagger fade-in animation
+   ======================================== */
+.stagger-fade {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: staggerFadeIn 0.4s ease forwards;
+}
+
+/* Professional: terminal-style type-in */
+[data-theme="professional"] .stagger-fade {
+    transform: translateX(-8px);
+    animation-name: terminalIn;
+    animation-duration: 0.25s;
+    animation-timing-function: steps(3, end);
+}
+
+/* Warm: gentle scale-in with warm fade */
+[data-theme="warm"] .stagger-fade {
+    transform: scale(0.96);
+    animation-name: warmScaleIn;
+    animation-duration: 0.5s;
+    animation-timing-function: ease-out;
+}
+
+/* Playful: bounce in from side */
+[data-theme="playful"] .stagger-fade {
+    transform: translateX(-20px) scale(0.95);
+    animation-name: playfulSlideIn;
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Futuristic: glitch-fade */
+[data-theme="futuristic"] .stagger-fade {
+    animation-name: futuristicFadeIn;
+    animation-duration: 0.3s;
+}
+
+.stagger-fade:nth-child(1) { animation-delay: 0.05s; }
+.stagger-fade:nth-child(2) { animation-delay: 0.1s; }
+.stagger-fade:nth-child(3) { animation-delay: 0.15s; }
+.stagger-fade:nth-child(4) { animation-delay: 0.2s; }
+.stagger-fade:nth-child(5) { animation-delay: 0.25s; }
+.stagger-fade:nth-child(6) { animation-delay: 0.3s; }
+.stagger-fade:nth-child(7) { animation-delay: 0.35s; }
+.stagger-fade:nth-child(8) { animation-delay: 0.4s; }
+.stagger-fade:nth-child(9) { animation-delay: 0.45s; }
+.stagger-fade:nth-child(10) { animation-delay: 0.5s; }
+
+@keyframes staggerFadeIn {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes playfulSlideIn {
+    to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes terminalIn {
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes warmScaleIn {
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes futuristicFadeIn {
+    0% { opacity: 0; transform: translateY(4px); filter: blur(2px); }
+    50% { opacity: 0.8; transform: translateY(-1px); filter: blur(0); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+
+/* ========================================
+   Simple fade-in
+   ======================================== */
+.fade-in {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ========================================
+   Progress bars — per-theme
+   ======================================== */
+.progress-bar {
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-bar > div {
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="professional"] .progress-bar {
+    background: rgba(34, 197, 94, 0.08) !important;
+    border: 1px solid rgba(34, 197, 94, 0.12);
+}
+[data-theme="professional"] .progress-bar > div {
+    background: rgb(34, 197, 94) !important;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+}
+
+[data-theme="playful"] .progress-bar {
+    height: 8px !important;
+    border-radius: 9999px !important;
+    background: rgba(168, 85, 247, 0.15) !important;
+}
+[data-theme="playful"] .progress-bar > div {
+    background: linear-gradient(90deg, #a855f7, #34d399) !important;
+    border-radius: 9999px !important;
+    height: 8px !important;
+}
+
+[data-theme="futuristic"] .progress-bar {
+    background: rgba(0, 234, 255, 0.06) !important;
+    border: 1px solid rgba(0, 234, 255, 0.1);
+}
+[data-theme="futuristic"] .progress-bar > div {
+    background: linear-gradient(90deg, #00eaff, #bd67ff) !important;
+    box-shadow: 0 0 12px rgba(0, 234, 255, 0.5);
+}
+
+[data-theme="futuristic"] .progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    animation: shimmer 2s infinite;
+}
+
+[data-theme="warm"] .progress-bar {
+    background: rgba(191, 87, 55, 0.1) !important;
+    height: 6px !important;
+    border-radius: 9999px !important;
+}
+[data-theme="warm"] .progress-bar > div {
+    background: linear-gradient(90deg, #a24428, #bf5737, #da7756) !important;
+    border-radius: 9999px !important;
+    height: 6px !important;
+    box-shadow: 0 0 6px rgba(191, 87, 55, 0.2);
+}
+
+@keyframes shimmer {
+    to { left: 100%; }
+}
+
+
+/* ========================================
+   Themed buttons — per-theme
+   ======================================== */
+.btn-themed {
+    transition: all 0.2s ease;
+}
+
+[data-theme="professional"] .btn-themed {
+    border-radius: 0.25rem;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.85em;
+}
+[data-theme="professional"] .btn-themed:hover {
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.35), 0 4px 12px rgba(0, 0, 0, 0.3);
+    transform: translateY(-1px);
+}
+
+[data-theme="playful"] .btn-themed {
+    border-radius: 9999px !important;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+[data-theme="playful"] .btn-themed:hover {
+    transform: scale(1.06);
+    box-shadow: 0 6px 20px rgba(168, 85, 247, 0.3);
+}
+
+[data-theme="futuristic"] .btn-themed {
+    border-radius: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.8em;
+    box-shadow: 0 0 15px rgba(0, 234, 255, 0.2);
+}
+[data-theme="futuristic"] .btn-themed:hover {
+    box-shadow: 0 0 25px rgba(0, 234, 255, 0.4), 0 0 50px rgba(0, 234, 255, 0.1);
+}
+
+[data-theme="warm"] .btn-themed {
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+[data-theme="warm"] .btn-themed:hover {
+    box-shadow: 0 0 20px rgba(191, 87, 55, 0.2), 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
+}
+
+
+/* ========================================
+   XP counter pop
+   ======================================== */
+.xp-pop {
+    animation: xpPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes xpPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+
+/* ========================================
+   SVG progress ring (playful theme only)
+   ======================================== */
+.progress-ring {
+    display: none;
+}
+
+[data-theme="playful"] .progress-ring {
+    display: block;
+}
+
+[data-theme="playful"] .progress-bar {
+    display: none !important;
+}
+
+[data-theme="playful"] .progress-ring-circle {
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+}
+
+
+/* ========================================
+   Futuristic floating blobs
+   ======================================== */
+.futuristic-blobs {
+    display: none;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+[data-theme="futuristic"] .futuristic-blobs {
+    display: block;
+}
+
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.12;
+    animation: blobDrift 25s ease-in-out infinite alternate;
+}
+
+.blob-1 {
+    width: 500px;
+    height: 500px;
+    background: rgb(0, 234, 255);
+    top: -150px;
+    right: -150px;
+}
+
+.blob-2 {
+    width: 400px;
+    height: 400px;
+    background: rgb(189, 103, 255);
+    bottom: -120px;
+    left: -120px;
+    animation-delay: -8s;
+}
+
+.blob-3 {
+    width: 300px;
+    height: 300px;
+    background: rgb(0, 255, 136);
+    top: 40%;
+    left: 40%;
+    animation-delay: -16s;
+    opacity: 0.06;
+}
+
+@keyframes blobDrift {
+    0% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(40px, -30px) scale(1.1); }
+    66% { transform: translate(-30px, 40px) scale(0.9); }
+    100% { transform: translate(15px, 15px) scale(1.05); }
+}
+
+
+/* ========================================
+   Confetti canvas
+   ======================================== */
+#confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+
+/* ========================================
+   Theme switcher
+   ======================================== */
+.theme-switcher {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.theme-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.theme-btn:hover {
+    transform: scale(1.2);
+}
+
+.theme-btn.active {
+    box-shadow: 0 0 0 2px rgb(var(--color-surface)), 0 0 0 4px rgb(var(--color-primary-light));
+}
+
+.theme-btn-professional {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+.theme-btn-playful {
+    background: linear-gradient(135deg, #a855f7, #34d399);
+}
+
+.theme-btn-futuristic {
+    background: linear-gradient(135deg, #00eaff, #bd67ff);
+}
+
+.theme-btn-warm {
+    background: linear-gradient(135deg, #a24428, #bf5737, #da7756);
+}
+
+
+/* ========================================
+   Per-theme scrollbars
+   ======================================== */
+[data-theme="professional"] ::-webkit-scrollbar-thumb { background: rgba(34, 197, 94, 0.18); }
+[data-theme="professional"] ::-webkit-scrollbar-thumb:hover { background: rgba(34, 197, 94, 0.35); }
+
+[data-theme="playful"] ::-webkit-scrollbar-thumb { background: #4c1d95; }
+[data-theme="playful"] ::-webkit-scrollbar-thumb:hover { background: #6d28d9; }
+
+[data-theme="futuristic"] ::-webkit-scrollbar-thumb { background: rgba(0, 234, 255, 0.15); }
+[data-theme="futuristic"] ::-webkit-scrollbar-thumb:hover { background: rgba(0, 234, 255, 0.3); }
+
+[data-theme="warm"] ::-webkit-scrollbar-thumb { background: rgba(191, 87, 55, 0.15); }
+[data-theme="warm"] ::-webkit-scrollbar-thumb:hover { background: rgba(191, 87, 55, 0.3); }
+
+
+/* ========================================
+   Per-theme syntax highlighting
+   ======================================== */
+[data-theme="professional"] .highlight .k,
+[data-theme="professional"] .highlight .kn,
+[data-theme="professional"] .highlight .kd { color: #34d399; }
+[data-theme="professional"] .highlight .s,
+[data-theme="professional"] .highlight .s2,
+[data-theme="professional"] .highlight .s1 { color: #6ee7b7; }
+[data-theme="professional"] .highlight .nb { color: #a7f3d0; }
+[data-theme="professional"] .highlight .n { color: #86efac; }
+[data-theme="professional"] .highlight .o { color: #34d399; }
+[data-theme="professional"] .highlight .mi,
+[data-theme="professional"] .highlight .mf { color: #4ade80; }
+[data-theme="professional"] .highlight pre {
+    background: rgba(8, 16, 10, 0.95) !important;
+    border: 1px solid rgba(34, 197, 94, 0.12);
+    font-family: 'Courier New', monospace;
+}
+
+[data-theme="playful"] .highlight .k,
+[data-theme="playful"] .highlight .kn,
+[data-theme="playful"] .highlight .kd { color: #c084fc; }
+[data-theme="playful"] .highlight .s,
+[data-theme="playful"] .highlight .s2,
+[data-theme="playful"] .highlight .s1 { color: #6ee7b7; }
+[data-theme="playful"] .highlight .nb { color: #fb7185; }
+
+[data-theme="futuristic"] .highlight .k,
+[data-theme="futuristic"] .highlight .kn,
+[data-theme="futuristic"] .highlight .kd { color: #00eaff; }
+[data-theme="futuristic"] .highlight .s,
+[data-theme="futuristic"] .highlight .s2,
+[data-theme="futuristic"] .highlight .s1 { color: #bd67ff; }
+[data-theme="futuristic"] .highlight .nb { color: #00ff88; }
+[data-theme="futuristic"] .highlight pre {
+    background: rgba(2, 6, 23, 0.9) !important;
+    border: 1px solid rgba(0, 234, 255, 0.1);
+}
+
+[data-theme="warm"] .highlight .k,
+[data-theme="warm"] .highlight .kn,
+[data-theme="warm"] .highlight .kd { color: #bf5737; }
+[data-theme="warm"] .highlight .s,
+[data-theme="warm"] .highlight .s2,
+[data-theme="warm"] .highlight .s1 { color: #a24428; }
+[data-theme="warm"] .highlight .nb { color: #8b6914; }
+[data-theme="warm"] .highlight .n { color: #44403c; }
+[data-theme="warm"] .highlight pre {
+    background: rgb(247, 238, 224) !important;
+    border: 1px solid rgba(180, 165, 145, 0.3);
+    color: #292524;
+}
+
+
+/* ========================================
+   Per-theme text glow / heading effects
+   ======================================== */
+[data-theme="professional"] h1,
+[data-theme="professional"] h2 {
+    text-shadow: 0 0 20px rgba(34, 197, 94, 0.15);
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.02em;
+}
+
+[data-theme="futuristic"] h1,
+[data-theme="futuristic"] h2 {
+    text-shadow: 0 0 20px rgba(0, 234, 255, 0.15);
+}
+
+[data-theme="futuristic"] .text-accent {
+    text-shadow: 0 0 10px rgba(0, 234, 255, 0.3);
+}
+
+[data-theme="warm"] h1,
+[data-theme="warm"] h2 {
+    color: #292524 !important;
+}
+
+
+/* ========================================
+   Warm micro-copy
+   ======================================== */
+.warm-copy { display: none; }
+[data-theme="warm"] .warm-copy { display: inline; }
+[data-theme="warm"] .default-copy { display: none; }
+
+
+/* ========================================
+   Playful — Emoji decorations on headings
+   ======================================== */
+[data-theme="professional"] .page-title::before {
+    content: '> ';
+    color: rgb(34, 197, 94);
+}
+
+[data-theme="playful"] .page-title::before {
+    content: '🚀 ';
+}
+
+[data-theme="warm"] .page-title::before {
+    content: '☕ ';
+}
+
+
+/* ========================================
+   Warm LIGHT theme — Flip dark-mode text/bg for readability
+   ======================================== */
+[data-theme="warm"] .text-gray-100 { color: #1c1917 !important; }
+[data-theme="warm"] .text-gray-200 { color: #292524 !important; }
+[data-theme="warm"] .text-gray-300 { color: #3d3632 !important; }
+[data-theme="warm"] .text-gray-400 { color: #524b46 !important; }
+[data-theme="warm"] .text-gray-500 { color: #6b6560 !important; }
+[data-theme="warm"] .text-gray-600 { color: #78716c !important; }
+[data-theme="warm"] .text-white { color: #1c1917 !important; }
+
+/* Fix bg-white/5 borders (invisible on light) → warm sand */
+[data-theme="warm"] .border-white\/5 { border-color: rgba(180, 165, 145, 0.25) !important; }
+[data-theme="warm"] .bg-white\/5 { background-color: rgba(191, 87, 55, 0.04) !important; }
+[data-theme="warm"] .hover\:bg-white\/5:hover { background-color: rgba(191, 87, 55, 0.06) !important; }
+[data-theme="warm"] .hover\:text-gray-200:hover { color: #1c1917 !important; }
+
+/* Sidebar text */
+[data-theme="warm"] aside .text-gray-400 { color: #524b46 !important; }
+[data-theme="warm"] aside .text-gray-500 { color: #6b6560 !important; }
+
+/* Keep buttons white text on colored bg */
+[data-theme="warm"] .bg-primary .text-white,
+[data-theme="warm"] .bg-success .text-white,
+[data-theme="warm"] button.bg-primary,
+[data-theme="warm"] button.bg-success,
+[data-theme="warm"] a.bg-primary {
+    color: white !important;
+}
+
+/* Fire canvas */
+#fire-canvas {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+[data-theme="warm"] #fire-canvas {
+    opacity: 1;
+}
+
+
+/* ========================================
+   Professional "Terminal" — data-stream canvas
+   ======================================== */
+#matrix-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+[data-theme="professional"] #matrix-canvas {
+    opacity: 1;
+}

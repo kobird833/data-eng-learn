@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/material-darker.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/python/python.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col h-full">
+    <!-- Header -->
+    <div class="bg-surface-raised border-b border-white/5 px-5 py-3 flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-3">
+            <a href="/module/{{ project.module.module_type }}/{{ project.module.number }}" class="text-gray-400 hover:text-gray-200 text-sm transition-colors" aria-label="Back to module">&larr;</a>
+            <h1 class="text-base font-semibold text-gray-100">{{ project.title }}</h1>
+            <span class="text-xs text-gray-500 bg-white/5 px-1.5 py-0.5 rounded uppercase">{{ project.language }}</span>
+            {% if status == 'completed' %}
+            <span class="text-xs text-success bg-success/10 px-2 py-0.5 rounded font-medium">&#10004; Completed</span>
+            {% endif %}
+        </div>
+        <span class="text-xs text-gray-500">{{ project.xp }} XP</span>
+    </div>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Left panel: Instructions + Hints -->
+        <div class="w-2/5 border-r border-white/5 overflow-y-auto flex flex-col">
+            <!-- Tabs -->
+            <div class="flex border-b border-white/5 flex-shrink-0" role="tablist">
+                <button onclick="showTab('instructions')" id="tab-instructions" role="tab" aria-selected="true"
+                    class="px-4 py-2.5 text-sm font-medium border-b-2 border-primary text-primary-light transition-colors">Instructions</button>
+                <button onclick="showTab('hints')" id="tab-hints" role="tab" aria-selected="false"
+                    class="px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-colors">Hints</button>
+                {% if solution_unlocked %}
+                <button onclick="showTab('solution')" id="tab-solution" role="tab" aria-selected="false"
+                    class="px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-colors">Solution</button>
+                {% endif %}
+            </div>
+
+            <div id="panel-instructions" role="tabpanel" class="p-5 prose prose-invert max-w-none text-sm
+                        [&_p]:text-gray-300 [&_p]:mb-3 [&_p]:leading-6
+                        [&_code]:bg-primary/10 [&_code]:px-1 [&_code]:rounded [&_code]:text-primary-light [&_code]:text-xs
+                        [&_pre]:bg-surface [&_pre]:p-3 [&_pre]:rounded [&_pre]:mb-3 [&_pre]:border [&_pre]:border-white/5
+                        [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ul]:text-gray-300
+                        [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_ol]:text-gray-300
+                        [&_strong]:text-gray-100
+                        [&_h3]:text-base [&_h3]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2">
+                {{ project.instructions|safe }}
+            </div>
+
+            <div id="panel-hints" role="tabpanel" class="p-5 hidden">
+                <div id="hints-panel">
+                    {% for i in range(hints_revealed) %}
+                    <div class="bg-warning/5 border border-warning/20 rounded-md p-3 mb-2">
+                        <span class="text-warning font-medium text-sm">Hint {{ i+1 }}:</span>
+                        <span class="text-gray-300 text-sm"> {{ hints[i] }}</span>
+                    </div>
+                    {% endfor %}
+                    {% if hints_revealed < hints|length %}
+                    <button hx-post="/api/reveal-hint" hx-target="#hints-panel" hx-swap="innerHTML"
+                        hx-vals='{"project_id": {{ project.id }}}'
+                        class="text-warning hover:text-warning/80 text-sm font-medium transition-colors">
+                        Show hint ({{ hints|length - hints_revealed }} remaining)
+                    </button>
+                    {% elif hints|length == 0 %}
+                    <p class="text-gray-500 text-sm">No hints available for this project.</p>
+                    {% else %}
+                    <p class="text-gray-500 text-sm">All hints revealed.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if solution_unlocked %}
+            <div id="panel-solution" role="tabpanel" class="p-5 hidden">
+                <pre class="bg-surface p-4 rounded-lg text-sm text-accent overflow-x-auto border border-white/5"><code>{{ project.solution_code }}</code></pre>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right panel: Editor + Output -->
+        <div class="flex-1 flex flex-col">
+            <!-- Editor -->
+            <div class="flex-1 relative">
+                <textarea id="code-editor">{{ saved_code }}</textarea>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="bg-surface-raised border-t border-b border-white/5 px-4 py-2 flex items-center gap-2 flex-shrink-0">
+                <button onclick="runCode()" class="bg-success hover:bg-success-dim text-white px-4 py-1.5 rounded text-sm font-medium transition-colors flex items-center gap-1.5 btn-themed" aria-label="Run code">
+                    <span>&#9654;</span> Run
+                </button>
+                <button onclick="checkSolution()" class="bg-primary hover:bg-primary-dim text-white px-4 py-1.5 rounded text-sm font-medium transition-colors btn-themed" aria-label="Submit solution">
+                    Submit
+                </button>
+                <span class="text-xs text-gray-500 ml-2">Ctrl+Enter to run</span>
+            </div>
+
+            <!-- Output -->
+            <div class="h-48 bg-surface overflow-y-auto flex-shrink-0" id="output-panel" role="log" aria-label="Code output">
+                <div class="text-gray-500 p-4 text-sm">Output will appear here...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const mode = "{{ project.language }}" === "python" ? "python" : "text/x-sql";
+    const editor = CodeMirror.fromTextArea(document.getElementById("code-editor"), {
+        mode: mode,
+        theme: "material-darker",
+        lineNumbers: true,
+        indentWithTabs: false,
+        tabSize: 4,
+        indentUnit: 4,
+        lineWrapping: true,
+        autofocus: true,
+    });
+    editor.setSize("100%", "100%");
+
+    editor.setOption("extraKeys", {
+        "Ctrl-Enter": function() { runCode(); }
+    });
+
+    function runCode() {
+        const code = editor.getValue();
+        const panel = document.getElementById("output-panel");
+        panel.innerHTML = '<div class="text-primary-light p-4 text-sm">Running...</div>';
+        fetch("/api/run-code", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                code: code,
+                language: "{{ project.language }}",
+                project_id: {{ project.id }},
+                dataset_file: {{ project.dataset_file|tojson }}
+            })
+        }).then(r => r.text()).then(html => { panel.innerHTML = html; });
+    }
+
+    function checkSolution() {
+        const code = editor.getValue();
+        const panel = document.getElementById("output-panel");
+        panel.innerHTML = '<div class="text-primary-light p-4 text-sm">Checking solution...</div>';
+        fetch("/api/check-solution", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                code: code,
+                project_id: {{ project.id }}
+            })
+        }).then(r => r.text()).then(html => {
+            panel.innerHTML = html;
+            if (html.includes('All tests passed') || html.includes('✓') || html.includes('&#10004;')) {
+                if (typeof launchConfetti === 'function') launchConfetti();
+            }
+        });
+    }
+
+    function showTab(tab) {
+        document.querySelectorAll('[id^="panel-"]').forEach(p => p.classList.add("hidden"));
+        document.querySelectorAll('[id^="tab-"]').forEach(t => {
+            t.classList.remove("border-primary", "text-primary-light");
+            t.classList.add("border-transparent", "text-gray-500");
+            t.setAttribute("aria-selected", "false");
+        });
+        document.getElementById("panel-" + tab).classList.remove("hidden");
+        const tabBtn = document.getElementById("tab-" + tab);
+        tabBtn.classList.add("border-primary", "text-primary-light");
+        tabBtn.classList.remove("border-transparent", "text-gray-500");
+        tabBtn.setAttribute("aria-selected", "true");
+    }
+</script>
+{% endblock %}

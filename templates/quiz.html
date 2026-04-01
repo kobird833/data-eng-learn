@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-8 py-10">
+    <div class="mb-6">
+        <a href="/module/{{ quiz.module.module_type }}/{{ quiz.module.number }}" class="text-sm text-gray-400 hover:text-gray-200 transition-colors">&larr; Back to {{ quiz.module.title }}</a>
+    </div>
+
+    <div class="mb-8">
+        <div class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Module {{ quiz.module.number }} Quiz</div>
+        <h1 class="text-2xl font-bold text-gray-100">{{ quiz.title }}</h1>
+        <p class="text-sm text-gray-400 mt-1">{{ quiz.xp }} XP &middot; {{ questions|length }} questions</p>
+    </div>
+
+    {% if completed %}
+    <div class="bg-success/5 border border-success/20 rounded-lg p-6 mb-8 text-center" role="status">
+        <div class="text-xl font-bold text-success mb-1">Quiz Completed</div>
+        <div class="text-gray-300">Score: <span class="text-success font-semibold">{{ score }}/{{ total }}</span></div>
+        <a href="/module/{{ quiz.module.module_type }}/{{ quiz.module.number }}" class="inline-block mt-4 bg-primary hover:bg-primary-dim text-white px-6 py-2.5 rounded-lg font-medium transition-colors">Back to Module</a>
+    </div>
+    {% endif %}
+
+    <div class="space-y-4" id="quiz-questions">
+        {% for q in questions %}
+        <div class="bg-surface-raised rounded-lg border border-white/5 p-5 card-hover card-glass stagger-fade">
+            <div class="text-xs font-medium text-gray-500 mb-2">Question {{ q.order }}</div>
+            <div class="text-base text-gray-100 font-medium mb-4">{{ q.question_text }}</div>
+
+            <div class="space-y-2" id="options-{{ q.id }}" role="radiogroup" aria-label="Answer options for question {{ q.order }}">
+                {% for option in q.options %}
+                <button
+                    onclick="answerQuestion({{ quiz.id }}, {{ q.id }}, '{{ option }}', this)"
+                    class="w-full text-left px-4 py-3 rounded-md border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-colors text-sm text-gray-300 btn-themed
+                           {% if previous_answers.get(q.id|string) == option %}bg-primary/10 border-primary/40{% endif %}"
+                    {% if completed or previous_answers.get(q.id|string) %}disabled{% endif %}
+                    role="radio" aria-checked="{{ 'true' if previous_answers.get(q.id|string) == option else 'false' }}">
+                    {{ option }}
+                </button>
+                {% endfor %}
+            </div>
+            <div id="feedback-{{ q.id }}" class="mt-2" role="status" aria-live="polite">
+                {% if previous_answers.get(q.id|string) %}
+                <div class="text-sm text-gray-500">Already answered</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not completed %}
+    <div class="text-center mt-8" id="complete-quiz-btn">
+        <button onclick="completeQuiz()" class="bg-primary hover:bg-primary-dim text-white px-8 py-3 rounded-lg text-base font-medium transition-colors btn-themed" aria-label="Submit quiz for grading">
+            <span class="default-copy">Finish Quiz</span><span class="warm-copy">Let's see how I did!</span>
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function answerQuestion(quizId, questionId, answer, btn) {
+        const container = document.getElementById("options-" + questionId);
+        container.querySelectorAll("button").forEach(b => {
+            b.disabled = true;
+            b.setAttribute("aria-checked", "false");
+        });
+        btn.classList.add("bg-primary/10", "border-primary/40");
+        btn.setAttribute("aria-checked", "true");
+
+        fetch("/api/quiz-answer", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({quiz_id: quizId, question_id: questionId, answer: answer})
+        }).then(r => r.text()).then(html => {
+            document.getElementById("feedback-" + questionId).innerHTML = html;
+        });
+    }
+
+    function completeQuiz() {
+        const btn = document.getElementById("complete-quiz-btn");
+        btn.innerHTML = '<div class="text-gray-400">Finishing...</div>';
+        fetch("/api/quiz-complete", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({quiz_id: {{ quiz.id }}})
+        }).then(r => r.text()).then(html => {
+            btn.innerHTML = html;
+            if (typeof launchConfetti === 'function') launchConfetti();
+        });
+    }
+</script>
+{% endblock %}

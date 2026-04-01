@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-8 py-10">
+    <div class="mb-6">
+        <a href="/module/{{ lesson.module.module_type }}/{{ lesson.module.number }}" class="text-sm text-gray-400 hover:text-gray-200 transition-colors">&larr; Back to {{ lesson.module.title }}</a>
+    </div>
+
+    <div class="mb-6">
+        <div class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Module {{ lesson.module.number }} &middot; Lesson {{ lesson.order }}</div>
+        <h1 class="text-2xl font-bold text-gray-100">{{ lesson.title }}</h1>
+    </div>
+
+    <!-- Lesson content -->
+    <article class="prose prose-invert max-w-none bg-surface-raised rounded-lg p-6 border border-white/5 mb-8 fade-in card-glass
+                [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-gray-100 [&_h2]:mt-8 [&_h2]:mb-3
+                [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-gray-200 [&_h3]:mt-6 [&_h3]:mb-2
+                [&_p]:text-base [&_p]:text-gray-300 [&_p]:leading-7 [&_p]:mb-4
+                [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ul]:text-gray-300
+                [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_ol]:text-gray-300
+                [&_li]:mb-1 [&_li]:text-base [&_li]:leading-7
+                [&_code]:bg-primary/10 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-primary-light [&_code]:text-sm
+                [&_pre]:bg-surface [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto [&_pre]:mb-4 [&_pre]:border [&_pre]:border-white/5
+                [&_pre_code]:bg-transparent [&_pre_code]:p-0
+                [&_table]:w-full [&_table]:mb-4
+                [&_th]:bg-surface [&_th]:px-4 [&_th]:py-2 [&_th]:text-left [&_th]:text-sm [&_th]:font-semibold
+                [&_td]:border-t [&_td]:border-white/5 [&_td]:px-4 [&_td]:py-2 [&_td]:text-sm
+                [&_strong]:text-gray-100
+                [&_a]:text-primary-light [&_a]:underline [&_a]:underline-offset-2">
+        {{ content_html|safe }}
+    </article>
+
+    <!-- Mark complete button -->
+    <div class="text-center" id="complete-btn">
+        {% if completed %}
+        <button class="bg-success text-white px-6 py-2.5 rounded-lg font-medium cursor-default" disabled aria-label="Lesson completed">
+            &#10004; Completed
+        </button>
+        {% else %}
+        <button hx-post="/lesson/{{ lesson.slug }}/complete" hx-target="#complete-btn" hx-swap="innerHTML"
+                onclick="if(typeof launchConfetti==='function') launchConfetti();"
+                class="bg-primary hover:bg-primary-dim text-white px-6 py-2.5 rounded-lg font-medium transition-colors btn-themed"
+                aria-label="Mark lesson as complete">
+            <span class="default-copy">Mark as Complete</span><span class="warm-copy">I learned this!</span>
+        </button>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

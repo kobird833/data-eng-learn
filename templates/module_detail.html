@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Module {{ module.number }}: {{ module.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-8 py-10">
+    <div class="mb-6">
+        <a href="/" class="text-sm text-gray-400 hover:text-gray-200 transition-colors">&larr; Back to Dashboard</a>
+    </div>
+
+    <!-- Module Header -->
+    <div class="flex items-start gap-4 mb-8">
+        <span class="text-4xl mt-0.5">{{ module.icon }}</span>
+        <div>
+            <div class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
+                {{ "DE" if module.module_type == "de" else "DS" }} Module {{ module.number }}
+            </div>
+            <h1 class="text-2xl font-bold text-gray-100">{{ module.title }}</h1>
+            <p class="text-base text-gray-400 mt-1">{{ module.description }}</p>
+        </div>
+    </div>
+
+    <!-- Completion Summary -->
+    {% if module_completed and module_skills %}
+    <div class="bg-success/5 border border-success/20 rounded-lg p-5 mb-8 fade-in" role="status">
+        <div class="flex items-center gap-2 mb-3">
+            <span class="text-success text-lg">&#10004;</span>
+            <span class="text-success font-semibold">Module Complete</span>
+        </div>
+        <div class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Skills Learned</div>
+        {% for project_info in module_skills %}
+        <div class="mb-2">
+            <div class="text-sm text-gray-300 font-medium">{{ project_info.project }}</div>
+            <ul class="ml-4 mt-1">
+                {% for skill in project_info.skills %}
+                <li class="text-sm text-gray-400 leading-relaxed">&bull; {{ skill }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+
+        <!-- Resume Summary -->
+        <div class="border-t border-success/10 mt-4 pt-4">
+            <div class="flex items-center justify-between mb-3">
+                <div class="text-xs font-medium text-gray-500 uppercase tracking-wider">Resume Summary</div>
+                <button onclick="copyResumeSummary()" id="copy-btn"
+                        class="text-sm text-primary-light hover:text-primary bg-primary/10 hover:bg-primary/15 px-3 py-1 rounded transition-colors">
+                    Copy to Clipboard
+                </button>
+            </div>
+            <div class="bg-surface rounded-lg p-4 text-sm text-gray-300 font-mono border border-white/5" id="resume-text">
+                <div class="font-semibold text-gray-200 mb-2">{{ module.title }}</div>
+                {% for project_info in module_skills %}
+                {% for skill in project_info.skills %}
+                <div class="leading-relaxed">&bull; {{ skill }}</div>
+                {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% elif total_count > 0 %}
+    <!-- Locked Resume Summary -->
+    <div class="bg-surface-raised border border-white/5 rounded-lg p-5 mb-8">
+        <div class="flex items-center gap-2 mb-2">
+            <span class="text-gray-500">&#128274;</span>
+            <span class="text-gray-300 font-medium">Resume Summary</span>
+        </div>
+        <p class="text-sm text-gray-500 mb-3">Complete all lessons, projects, and quizzes to unlock your resume summary.</p>
+        <div class="flex items-center gap-3">
+            <div class="flex-1 bg-white/5 rounded-full h-2 progress-bar">
+                {% set pct = ((completion_count / total_count) * 100)|int if total_count > 0 else 0 %}
+                <div class="bg-primary h-2 rounded-full transition-all duration-500" style="width: {{ pct }}%"></div>
+            </div>
+            <span class="text-xs text-gray-500 whitespace-nowrap">{{ completion_count }}/{{ total_count }} ({{ pct }}%)</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Lessons -->
+    {% if module.lessons %}
+    <section class="mb-8" aria-label="Lessons">
+        <h2 class="text-base font-semibold text-gray-100 mb-3">Lessons</h2>
+        <div class="space-y-1">
+            {% for lesson in module.lessons %}
+            <div class="flex items-center bg-surface-raised rounded-md border border-white/5 hover:border-primary/20 transition-colors card-hover stagger-fade">
+                <div id="check-lesson-{{ lesson.id }}" class="flex-shrink-0 w-10 flex items-center justify-center" aria-label="Completion status">
+                    {% if lesson_status.get(lesson.id) %}
+                    <button hx-post="/api/uncomplete" hx-target="#check-lesson-{{ lesson.id }}" hx-swap="innerHTML"
+                            hx-vals='{"type": "lesson", "id": {{ lesson.id }}}'
+                            class="text-success hover:text-success/70 cursor-pointer p-1 transition-colors"
+                            title="Click to uncomplete" aria-label="Mark as incomplete">&#10004;</button>
+                    {% else %}
+                    <span class="text-gray-600">&#9711;</span>
+                    {% endif %}
+                </div>
+                <a href="/lesson/{{ lesson.slug }}" class="flex-1 flex items-center justify-between py-3 pr-4">
+                    <span class="text-base text-gray-300">{{ lesson.title }}</span>
+                    <span class="text-xs text-gray-500">{{ lesson.xp }} XP</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Projects -->
+    {% if module.projects %}
+    <section class="mb-8" aria-label="Projects">
+        <h2 class="text-base font-semibold text-gray-100 mb-3">Projects</h2>
+        <div class="space-y-1">
+            {% for project in module.projects %}
+            <div class="flex items-center bg-surface-raised rounded-md border border-white/5 hover:border-primary/20 transition-colors card-hover stagger-fade">
+                <div id="check-project-{{ project.id }}" class="flex-shrink-0 w-10 flex items-center justify-center" aria-label="Completion status">
+                    {% set ps = project_status.get(project.id, 'not_started') %}
+                    {% if ps == 'completed' %}
+                    <button hx-post="/api/uncomplete" hx-target="#check-project-{{ project.id }}" hx-swap="innerHTML"
+                            hx-vals='{"type": "project", "id": {{ project.id }}}'
+                            class="text-success hover:text-success/70 cursor-pointer p-1 transition-colors"
+                            title="Click to uncomplete" aria-label="Mark as incomplete">&#10004;</button>
+                    {% elif ps == 'in_progress' %}
+                    <span class="text-warning" title="In progress">&#9998;</span>
+                    {% else %}
+                    <span class="text-gray-600">&#9711;</span>
+                    {% endif %}
+                </div>
+                <a href="/project/{{ project.slug }}" class="flex-1 flex items-center justify-between py-3 pr-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base text-gray-300">{{ project.title }}</span>
+                        <span class="text-xs text-gray-500 bg-white/5 px-1.5 py-0.5 rounded uppercase">{{ project.language }}</span>
+                    </div>
+                    <span class="text-xs text-gray-500">{{ project.xp }} XP</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Quizzes -->
+    {% if module.quizzes %}
+    <section class="mb-8" aria-label="Quizzes">
+        <h2 class="text-base font-semibold text-gray-100 mb-3">Quizzes</h2>
+        <div class="space-y-1">
+            {% for quiz in module.quizzes %}
+            <div class="flex items-center bg-surface-raised rounded-md border border-white/5 hover:border-primary/20 transition-colors card-hover stagger-fade">
+                <div id="check-quiz-{{ quiz.id }}" class="flex-shrink-0 w-10 flex items-center justify-center" aria-label="Completion status">
+                    {% set qs = quiz_status.get(quiz.id, {}) %}
+                    {% if qs.get('completed') %}
+                    <button hx-post="/api/uncomplete" hx-target="#check-quiz-{{ quiz.id }}" hx-swap="innerHTML"
+                            hx-vals='{"type": "quiz", "id": {{ quiz.id }}}'
+                            class="text-success hover:text-success/70 cursor-pointer p-1 transition-colors"
+                            title="Click to uncomplete" aria-label="Mark as incomplete">&#10004;</button>
+                    {% else %}
+                    <span class="text-gray-600">&#9711;</span>
+                    {% endif %}
+                </div>
+                <a href="/quiz/{{ quiz.slug }}" class="flex-1 flex items-center justify-between py-3 pr-4">
+                    <span class="text-base text-gray-300">{{ quiz.title }}</span>
+                    <div class="text-xs text-gray-500">
+                        {% set qs = quiz_status.get(quiz.id, {}) %}
+                        {% if qs.get('completed') %}
+                        <span class="text-success">{{ qs.score }}/{{ qs.total }}</span> &middot;
+                        {% endif %}
+                        {{ quiz.xp }} XP
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+<script>
+function copyResumeSummary() {
+    const resumeDiv = document.getElementById('resume-text');
+    const title = resumeDiv.querySelector('.font-semibold').textContent.trim();
+    const bullets = resumeDiv.querySelectorAll('div.leading-relaxed');
+    let text = title + '\n\n';
+    bullets.forEach(b => {
+        text += '\u2022 ' + b.textContent.trim().replace(/^[\u2022\u00b7]\s*/, '') + '\n';
+    });
+    navigator.clipboard.writeText(text.trim()).then(() => {
+        const btn = document.getElementById('copy-btn');
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = original; }, 2000);
+    });
+}
+</script>
+{% endblock %}
